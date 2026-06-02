@@ -1,0 +1,21 @@
+# Environment & sensitive files
+api/config.local.php
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+error_log
+
+# XAMPP-specific
+/xampp/

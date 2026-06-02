@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CompuRes — Computer Lab Reservation System</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0a0e14;--sf:#0f1520;--card:#141c2a;--border:rgba(96,165,250,0.12);
+--a:#60a5fa;--ag:#34d399;--ar:#f87171;--aw:#fbbf24;--ap:#a78bfa;
+--t2:#6b7280;--tx:#e2e8f0;--sw:230px;
+--ease:cubic-bezier(.4,0,.2,1);
+}
+html,body{height:100%}
+body{font-family:'IBM Plex Sans',-apple-system,sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh;font-size:13px;line-height:1.5;overflow:hidden}
+
+/* ── SIDEBAR ─────────────────────────────────────── */
+.sidebar{width:var(--sw);background:var(--sf);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;height:100vh}
+.logo{padding:18px 16px 14px;border-bottom:1px solid var(--border)}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-ic{width:34px;height:34px;background:linear-gradient(135deg,#60a5fa,#34d399);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;font-family:'IBM Plex Mono';font-weight:700;color:#0a0e14}
+.logo-name{font-size:15px;font-weight:700;letter-spacing:-0.5px;font-family:'IBM Plex Mono'}
+.logo-tag{font-size:10px;color:var(--t2);letter-spacing:0.8px;text-transform:uppercase;margin-top:2px;font-family:'IBM Plex Mono'}
+.nav{flex:1;padding:8px;overflow-y:auto}
+.nlabel{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:1px;padding:10px 10px 4px;font-weight:700;font-family:'IBM Plex Mono'}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--t2);font-size:13px;font-weight:500;border:1px solid transparent;transition:all 130ms var(--ease);margin-bottom:1px}
+.ni:hover{background:rgba(96,165,250,.06);color:var(--tx)}
+.ni.active{background:rgba(96,165,250,.12);color:var(--a);border-color:rgba(96,165,250,.2)}
+.ni .nico{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.nbadge{margin-left:auto;background:var(--aw);color:#0a0e14;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center;font-family:'IBM Plex Mono'}
+.sfooter{padding:12px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.av{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,#60a5fa,#34d399);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;color:#0a0e14;font-family:'IBM Plex Mono'}
+.uname{font-size:12px;font-weight:700}.urole{font-size:10px;color:var(--t2)}
+
+/* ── MAIN ────────────────────────────────────────── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;height:100vh}
+.topbar{background:var(--sf);border-bottom:1px solid var(--border);padding:0 22px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.tb-left h1{font-size:14px;font-weight:700;letter-spacing:-0.3px;font-family:'IBM Plex Mono'}
+.tb-left .tbs{font-size:11px;color:var(--t2);margin-top:1px;font-family:'IBM Plex Mono'}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'IBM Plex Sans';transition:all 130ms var(--ease);white-space:nowrap}
+.btn-p{background:var(--a);color:#0a0e14}.btn-p:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-sm{padding:5px 11px;font-size:11px}
+.btn-g{background:transparent;color:var(--t2);border:1px solid var(--border)}.btn-g:hover{background:rgba(255,255,255,.04);color:var(--tx)}
+.btn-ok{background:rgba(52,211,153,.15);color:var(--ag);border:1px solid rgba(52,211,153,.25)}.btn-ok:hover{background:rgba(52,211,153,.25)}
+.btn-del{background:rgba(248,113,113,.1);color:var(--ar);border:1px solid rgba(248,113,113,.2)}.btn-del:hover{background:rgba(248,113,113,.2)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.content{flex:1;overflow-y:auto;padding:18px 22px}
+.page{display:none;animation:fu .18s ease}.page.active{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ── STAT CARDS ──────────────────────────────────── */
+.sg4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden;transition:border-color 150ms,transform 150ms}
+.sc:hover{border-color:rgba(96,165,250,.3);transform:translateY(-1px)}
+.sc-lbl{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;font-family:'IBM Plex Mono'}
+.sc-val{font-size:28px;font-weight:700;letter-spacing:-1px;line-height:1;font-family:'IBM Plex Mono'}
+.sc-sub{font-size:11px;color:var(--t2);margin-top:4px}
+
+/* ── PANELS & TABLES ─────────────────────────────── */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.ph{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.pt{font-size:12px;font-weight:700;font-family:'IBM Plex Mono';color:var(--a)}
+.tc2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{padding:8px 14px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--t2);background:rgba(96,165,250,.03);border-bottom:1px solid var(--border);white-space:nowrap;font-family:'IBM Plex Mono'}
+tbody td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(96,165,250,.04)}
+
+/* ── BADGES ──────────────────────────────────────── */
+.bge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;font-family:'IBM Plex Mono'}
+.bge::before{content:'●';font-size:7px}
+.b-pending{background:rgba(251,191,36,.12);color:var(--aw)}
+.b-approved{background:rgba(52,211,153,.12);color:var(--ag)}
+.b-rejected{background:rgba(248,113,113,.12);color:var(--ar)}
+.b-cancelled{background:rgba(107,114,128,.12);color:var(--t2)}
+.b-available{background:rgba(52,211,153,.12);color:var(--ag)}
+.b-maintenance{background:rgba(251,191,36,.12);color:var(--aw)}
+.b-inactive{background:rgba(107,114,128,.12);color:var(--t2)}
+.b-student{background:rgba(96,165,250,.12);color:var(--a)}
+.b-faculty{background:rgba(167,139,250,.12);color:var(--ap)}
+.b-admin{background:rgba(248,113,113,.12);color:var(--ar)}
+
+/* ── FILTER BAR ──────────────────────────────────── */
+.fb{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.fb input,.fb select{background:var(--card);border:1px solid var(--border);border-radius:7px;color:var(--tx);padding:7px 12px;font-family:'IBM Plex Sans';font-size:12px;outline:none;transition:border-color 150ms}
+.fb input:focus,.fb select:focus{border-color:var(--a)}
+.fb input{flex:1;min-width:150px}
+.fb select option{background:var(--sf)}
+
+/* ── LAB CARDS ───────────────────────────────────── */
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.lc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;transition:border-color 150ms,transform 150ms}
+.lc:hover{border-color:rgba(96,165,250,.3);transform:translateY(-1px)}
+.lch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.lcname{font-size:13px;font-weight:700;font-family:'IBM Plex Mono'}.lcmeta{font-size:11px;color:var(--t2);margin-top:2px}
+.lcinfo{display:flex;gap:10px;font-size:11px;color:var(--t2);margin:6px 0 8px;font-family:'IBM Plex Mono'}
+.lceq{font-size:11px;color:var(--t2);margin-bottom:10px;line-height:1.5}
+.lca{display:flex;gap:6px}
+.ract{display:flex;gap:4px}
+
+/* ── UPCOMING LIST ───────────────────────────────── */
+.upl{list-style:none}
+.upi{display:flex;gap:10px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.03);align-items:center}
+.upi:last-child{border-bottom:none}
+.upd{background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.18);border-radius:7px;padding:5px 8px;text-align:center;flex-shrink:0;min-width:40px;font-family:'IBM Plex Mono'}
+.updd{font-size:16px;font-weight:700;color:var(--a);line-height:1}
+.updm{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:0.5px}
+.upi-info{flex:1;min-width:0}
+.upi-t{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.upi-s{font-size:11px;color:var(--t2)}
+
+/* ── BAR CHART ───────────────────────────────────── */
+.bw{padding:14px 16px}
+.bi{margin-bottom:10px}.bi:last-child{margin-bottom:0}
+.brow{display:flex;justify-content:space-between;margin-bottom:4px;font-size:11px}
+.bn{color:var(--tx);font-weight:600;font-family:'IBM Plex Mono'}.bc{color:var(--t2)}
+.btr{height:3px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}
+.bfill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--ag));transition:width .8s ease}
+
+/* ── MODAL ───────────────────────────────────────── */
+.mover{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+.mover.open{display:flex}
+.modal{background:var(--sf);border:1px solid var(--border);border-radius:12px;width:100%;max-width:500px;max-height:88vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.mhd{padding:16px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.mt{font-size:14px;font-weight:700;font-family:'IBM Plex Mono';color:var(--a)}
+.mx{background:none;border:none;cursor:pointer;color:var(--t2);font-size:18px;padding:3px 7px;border-radius:5px;line-height:1;transition:all 100ms}
+.mx:hover{color:var(--tx);background:rgba(255,255,255,.06)}
+.mbd{padding:18px 20px}.mft{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg .full{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld label{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:0.4px;font-family:'IBM Plex Mono'}
+.fld input,.fld select,.fld textarea{background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--tx);padding:8px 10px;font-family:'IBM Plex Sans';font-size:13px;outline:none;transition:border-color 150ms,box-shadow 150ms;width:100%}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(96,165,250,.1)}
+.fld select option{background:var(--sf)}
+.fld textarea{resize:vertical;min-height:64px}
+.ferr{font-size:11px;color:var(--ar);margin-top:2px;display:none}.ferr.show{display:block}
+
+/* ── CONFIRM ─────────────────────────────────────── */
+.cbox{background:var(--sf);border:1px solid var(--border);border-radius:12px;padding:24px 28px;max-width:310px;width:100%;text-align:center}
+.cico{font-size:32px;margin-bottom:10px}
+.cbox h3{font-size:14px;font-weight:700;margin-bottom:6px;font-family:'IBM Plex Mono'}
+.cbox p{font-size:12px;color:var(--t2);margin-bottom:18px;line-height:1.6}
+.cact{display:flex;gap:8px;justify-content:center}
+
+/* ── TOASTS ──────────────────────────────────────── */
+.twrap{position:fixed;bottom:18px;right:18px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;min-width:220px;max-width:300px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:si .2s ease;font-size:12px;pointer-events:auto}
+@keyframes si{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.ts{border-left:3px solid var(--ag)}.te{border-left:3px solid var(--ar)}.ti{border-left:3px solid var(--a)}
+.tico{font-size:14px;flex-shrink:0;margin-top:1px}
+.tmsg{font-weight:700;font-family:'IBM Plex Mono';font-size:11px}.tsub{font-size:11px;color:var(--t2);margin-top:2px}
+
+/* ── DETAIL GRID ─────────────────────────────────── */
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.di label{font-size:10px;color:var(--t2);font-weight:700;text-transform:uppercase;letter-spacing:0.4px;display:block;margin-bottom:3px;font-family:'IBM Plex Mono'}
+.di span{font-size:13px}
+.emp{text-align:center;padding:36px 20px;color:var(--t2)}
+.emp-i{font-size:28px;margin-bottom:8px}
+.emp h3{font-size:12px;color:var(--tx);margin-bottom:3px;font-family:'IBM Plex Mono'}
+.loading{text-align:center;padding:28px;color:var(--t2);font-size:12px;font-family:'IBM Plex Mono'}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(96,165,250,.2);border-top-color:var(--a);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.api-err{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:12px;color:var(--ar);display:none;font-family:'IBM Plex Mono'}
+.api-err.show{display:block}
+</style>
+</head>
+<body>
+
+<div class="twrap" id="toasts"></div>
+<div id="cov" class="mover">
+  <div class="cbox">
+    <div class="cico" id="ci">🗑️</div>
+    <h3 id="ctit">Are you sure?</h3>
+    <p id="cmsg">This cannot be undone.</p>
+    <div class="cact">
+      <button class="btn btn-g" onclick="closeCon()">Cancel</button>
+      <button class="btn btn-del" id="cok" onclick="doCon()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-row">
+      <div class="logo-ic">CR</div>
+      <div><div class="logo-name">CompuRes</div><div class="logo-tag">Computer Lab System</div></div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nlabel">Overview</div>
+    <div class="ni active" data-pg="dash"><span class="nico">📊</span>Dashboard</div>
+    <div class="nlabel" style="margin-top:8px">Manage</div>
+    <div class="ni" data-pg="res"><span class="nico">📅</span>Reservations<span class="nbadge" id="pbadge" style="display:none">0</span></div>
+    <div class="ni" data-pg="labs"><span class="nico">🖥️</span>Computer Labs</div>
+    <div class="ni" data-pg="users"><span class="nico">👥</span>Users</div>
+    <div class="nlabel" style="margin-top:8px">Quick</div>
+    <div class="ni" id="qnew"><span class="nico">➕</span>New Reservation</div>
+  </nav>
+  <div class="sfooter">
+    <div class="av">A</div>
+    <div><div class="uname">Admin User</div><div class="urole">Administrator</div></div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="tb-left"><h1 id="pg-title">Dashboard</h1><div class="tbs" id="pg-sub">Home / Dashboard</div></div>
+    <button class="btn btn-p btn-sm" onclick="openResModal()">➕ New Reservation</button>
+  </div>
+  <div class="content">
+
+  <div class="api-err" id="api-err">
+    ⚠ Cannot connect to API. Make sure XAMPP Apache + MySQL are running.
+    Expected at: <strong><span id="api-url-hint"></span></strong>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dash">
+    <div class="sg4">
+      <div class="sc"><div class="sc-lbl">Total Reservations</div><div class="sc-val" id="s-total">–</div><div class="sc-sub">All time</div></div>
+      <div class="sc"><div class="sc-lbl">Pending</div><div class="sc-val" id="s-pending" style="color:var(--aw)">–</div><div class="sc-sub">Needs action</div></div>
+      <div class="sc"><div class="sc-lbl">Approved Today</div><div class="sc-val" id="s-today" style="color:var(--ag)">–</div><div class="sc-sub">Active bookings</div></div>
+      <div class="sc"><div class="sc-lbl">Available Labs</div><div class="sc-val" id="s-labs" style="color:var(--a)">–</div><div class="sc-sub">Ready to book</div></div>
+    </div>
+    <div class="tc2">
+      <div class="panel">
+        <div class="ph"><span class="pt">// UPCOMING RESERVATIONS</span><button class="btn btn-g btn-sm" onclick="goPage('res')">View all</button></div>
+        <ul class="upl" id="up-list"><li class="loading"><span class="spinner"></span>Loading…</li></ul>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="pt">// TOP BOOKED LABS</span></div>
+        <div class="bw" id="top-labs"><div class="loading"><span class="spinner"></span>Loading…</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span class="pt">// RECENT ACTIVITY</span></div>
+      <table><thead><tr><th>#ID</th><th>User</th><th>Lab</th><th>Purpose</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody id="rec-tb"><tr><td colspan="6" class="loading"><span class="spinner"></span>Loading…</td></tr></tbody></table>
+    </div>
+  </div>
+
+  <!-- RESERVATIONS -->
+  <div class="page" id="page-res">
+    <div class="fb">
+      <input type="text" id="rsrch" placeholder="🔍  Search purpose, user or lab…" oninput="renderRes()"/>
+      <select id="rsstat" onchange="renderRes()">
+        <option value="">All Statuses</option>
+        <option value="pending">Pending</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <button class="btn btn-p btn-sm" onclick="openResModal()">➕ New</button>
+    </div>
+    <div class="panel"><table>
+      <thead><tr><th>#</th><th>Reserved By</th><th>Lab</th><th>Purpose</th><th>Date</th><th>Time</th><th>PCs</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="res-tb"><tr><td colspan="9" class="loading"><span class="spinner"></span>Loading…</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <!-- LABS -->
+  <div class="page" id="page-labs">
+    <div class="fb">
+      <input type="text" id="lsrch" placeholder="🔍  Search labs…" oninput="filterLabs()"/>
+      <select id="lsst" onchange="filterLabs()">
+        <option value="">All Status</option>
+        <option value="available">Available</option>
+        <option value="maintenance">Maintenance</option>
+        <option value="inactive">Inactive</option>
+      </select>
+      <button class="btn btn-p btn-sm" onclick="openLabModal()">➕ Add Lab</button>
+    </div>
+    <div class="lg" id="lab-grid"><div class="loading" style="grid-column:1/-1"><span class="spinner"></span>Loading…</div></div>
+  </div>
+
+  <!-- USERS -->
+  <div class="page" id="page-users">
+    <div class="fb">
+      <input type="text" id="usrch" placeholder="🔍  Search users…" oninput="filterUsers()"/>
+      <select id="urole" onchange="filterUsers()">
+        <option value="">All Roles</option>
+        <option value="student">Student</option>
+        <option value="faculty">Faculty</option>
+        <option value="admin">Admin</option>
+      </select>
+      <button class="btn btn-p btn-sm" onclick="openUserModal()">➕ Add User</button>
+    </div>
+    <div class="panel"><table>
+      <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Actions</th></tr></thead>
+      <tbody id="user-tb"><tr><td colspan="6" class="loading"><span class="spinner"></span>Loading…</td></tr></tbody>
+    </table></div>
+  </div>
+
+  </div>
+</div>
+
+<!-- Reservation Modal -->
+<div class="mover" id="res-modal">
+<div class="modal">
+  <div class="mhd"><span class="mt" id="rmt">// NEW RESERVATION</span><button class="mx" onclick="closeM('res-modal')">✕</button></div>
+  <div class="mbd"><div class="fg">
+    <input type="hidden" id="r-id"/>
+    <div class="fld"><label>Reserved By *</label><select id="r-user"></select></div>
+    <div class="fld"><label>Computer Lab *</label><select id="r-lab"></select></div>
+    <div class="fld full"><label>Purpose / Subject *</label><input type="text" id="r-pur" placeholder="e.g. Web Development Practical Exam"/><div class="ferr" id="e-pur">This field is required</div></div>
+    <div class="fld"><label>Date *</label><input type="date" id="r-date"/><div class="ferr" id="e-date">Date is required</div></div>
+    <div class="fld"><label>No. of PCs Needed</label><input type="number" id="r-grp" value="1" min="1" max="200"/></div>
+    <div class="fld"><label>Start Time *</label><input type="time" id="r-st"/><div class="ferr" id="e-time">Check start and end time</div></div>
+    <div class="fld"><label>End Time *</label><input type="time" id="r-et"/></div>
+    <div class="fld full"><label>Notes (optional)</label><textarea id="r-notes" placeholder="Software requirements, peripherals needed, etc."></textarea></div>
+  </div></div>
+  <div class="mft"><button class="btn btn-g" onclick="closeM('res-modal')">Cancel</button><button class="btn btn-p" id="res-save-btn" onclick="saveRes()">💾 Save</button></div>
+</div>
+</div>
+
+<!-- Detail Modal -->
+<div class="mover" id="det-modal">
+<div class="modal">
+  <div class="mhd"><span class="mt">// RESERVATION DETAILS</span><button class="mx" onclick="closeM('det-modal')">✕</button></div>
+  <div class="mbd" id="det-body"></div>
+  <div class="mft" id="det-ft"></div>
+</div>
+</div>
+
+<!-- Lab Modal -->
+<div class="mover" id="lab-modal">
+<div class="modal">
+  <div class="mhd"><span class="mt" id="lmt">// ADD COMPUTER LAB</span><button class="mx" onclick="closeM('lab-modal')">✕</button></div>
+  <div class="mbd"><div class="fg">
+    <input type="hidden" id="l-id"/>
+    <div class="fld"><label>Lab Name *</label><input type="text" id="l-name" placeholder="Computer Lab A"/><div class="ferr" id="e-lname">Required</div></div>
+    <div class="fld"><label>Building *</label><input type="text" id="l-bld" placeholder="Science Building"/><div class="ferr" id="e-lbld">Required</div></div>
+    <div class="fld"><label>Room Number *</label><input type="text" id="l-room" placeholder="SB-101"/><div class="ferr" id="e-lroom">Required</div></div>
+    <div class="fld"><label>PC / Workstation Count *</label><input type="number" id="l-cap" min="1" placeholder="40"/><div class="ferr" id="e-lcap">Required</div></div>
+    <div class="fld full"><label>Equipment / Specs</label><input type="text" id="l-eq" placeholder="Intel i5, 16GB RAM, Projector, Aircon"/></div>
+    <div class="fld full"><label>Status</label>
+      <select id="l-stat">
+        <option value="available">Available</option>
+        <option value="maintenance">Under Maintenance</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+  </div></div>
+  <div class="mft"><button class="btn btn-g" onclick="closeM('lab-modal')">Cancel</button><button class="btn btn-p" id="lab-save-btn" onclick="saveLab()">💾 Save Lab</button></div>
+</div>
+</div>
+
+<!-- User Modal -->
+<div class="mover" id="user-modal">
+<div class="modal">
+  <div class="mhd"><span class="mt" id="umt">// ADD USER</span><button class="mx" onclick="closeM('user-modal')">✕</button></div>
+  <div class="mbd"><div class="fg">
+    <input type="hidden" id="u-id"/>
+    <div class="fld"><label>Full Name *</label><input type="text" id="u-name" placeholder="Juan dela Cruz"/><div class="ferr" id="e-uname">Required</div></div>
+    <div class="fld"><label>Email Address *</label><input type="email" id="u-email" placeholder="juan@school.edu"/><div class="ferr" id="e-uemail">Valid email required</div></div>
+    <div class="fld"><label>Role *</label>
+      <select id="u-role">
+        <option value="student">Student</option>
+        <option value="faculty">Faculty</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <div class="fld"><label>Department / Course</label><input type="text" id="u-dept" placeholder="e.g. BSIT, CS Dept."/></div>
+  </div></div>
+  <div class="mft"><button class="btn btn-g" onclick="closeM('user-modal')">Cancel</button><button class="btn btn-p" id="user-save-btn" onclick="saveUser()">💾 Save User</button></div>
+</div>
+</div>
+
+<script>
+const API = '../api';
+const TODAY = new Date().toISOString().split('T')[0];
+document.getElementById('api-url-hint').textContent = window.location.origin + '/lab-reservation/api/';
+
+let cachedUsers=[], cachedLabs=[], confirmCb=null;
+
+async function api(endpoint, method='GET', body=null){
+  const opts={method,headers:{'Content-Type':'application/json'}};
+  if(body) opts.body=JSON.stringify(body);
+  try{
+    const res=await fetch(`${API}/${endpoint}`,opts);
+    const data=await res.json();
+    document.getElementById('api-err').classList.remove('show');
+    return data;
+  }catch(e){
+    document.getElementById('api-err').classList.add('show');
+    return{success:false,message:'Network error — is XAMPP running?'};
+  }
+}
+
+function fmtD(d){if(!d)return'—';return new Date(d+'T00:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});}
+function fmtT(t){return t?t.slice(0,5):'—';}
+function bge(v,pre='b'){return`<span class="bge ${pre}-${v}">${v}</span>`;}
+function clrErr(...ids){ids.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show');});}
+function showErr(id,msg){const el=document.getElementById(id);if(el){if(msg)el.textContent=msg;el.classList.add('show');}}
+function setLoading(btnId,loading){const btn=document.getElementById(btnId);if(!btn)return;btn.disabled=loading;if(loading)btn.innerHTML='<span class="spinner"></span> Saving…';}
+
+function goPage(pg){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni[data-pg]').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+pg).classList.add('active');
+  document.querySelector(`.ni[data-pg="${pg}"]`)?.classList.add('active');
+  const titles={dash:'Dashboard',res:'Reservations',labs:'Computer Labs',users:'Users'};
+  document.getElementById('pg-title').textContent=titles[pg]||pg;
+  document.getElementById('pg-sub').textContent=`Home / ${titles[pg]||pg}`;
+  if(pg==='dash') loadDash();
+  if(pg==='res')  loadRes();
+  if(pg==='labs') loadLabs();
+  if(pg==='users')loadUsers();
+}
+document.querySelectorAll('.ni[data-pg]').forEach(el=>el.addEventListener('click',()=>goPage(el.dataset.pg)));
+document.getElementById('qnew').addEventListener('click',()=>openResModal());
+
+function toast(type,msg,sub=''){
+  const ico={success:'✅',error:'❌',info:'ℹ️'};
+  const cls={success:'ts',error:'te',info:'ti'};
+  const el=document.createElement('div');
+  el.className=`toast ${cls[type]||'ti'}`;
+  el.innerHTML=`<span class="tico">${ico[type]||'•'}</span><div><div class="tmsg">${msg}</div>${sub?`<div class="tsub">${sub}</div>`:''}</div>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>el.remove(),4000);
+}
+
+function confirm2(title,msg,cb,ico='🗑️',btnTxt='Delete'){
+  document.getElementById('ctit').textContent=title;
+  document.getElementById('cmsg').textContent=msg;
+  document.getElementById('ci').textContent=ico;
+  document.getElementById('cok').textContent=btnTxt;
+  confirmCb=cb;
+  document.getElementById('cov').classList.add('open');
+}
+function closeCon(){document.getElementById('cov').classList.remove('open');}
+function doCon(){closeCon();confirmCb?.();}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+function openM(id){document.getElementById(id).classList.add('open');}
+document.querySelectorAll('.mover').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o&&o.id!=='cov')o.classList.remove('open');});
+});
+
+// ── DASHBOARD ─────────────────────────────────────────────
+async function loadDash(){
+  const r=await api('dashboard.php');
+  if(!r.success){toast('error','Failed to load dashboard',r.message);return;}
+  const{stats,upcoming,top_labs,recent}=r.data;
+  document.getElementById('s-total').textContent=stats.total_reservations;
+  document.getElementById('s-pending').textContent=stats.pending_count;
+  document.getElementById('s-today').textContent=stats.today_count;
+  document.getElementById('s-labs').textContent=stats.available_labs;
+  const pb=document.getElementById('pbadge');
+  pb.textContent=stats.pending_count;
+  pb.style.display=stats.pending_count>0?'':'none';
+
+  const ul=document.getElementById('up-list');
+  if(!upcoming.length){
+    ul.innerHTML='<li style="padding:24px;text-align:center;color:var(--t2);font-size:12px;font-family:\'IBM Plex Mono\'">No upcoming reservations</li>';
+  }else{
+    ul.innerHTML=upcoming.map(r=>{
+      const d=new Date(r.date+'T00:00:00');
+      return`<li class="upi">
+        <div class="upd"><div class="updd">${d.getDate()}</div><div class="updm">${d.toLocaleString('en',{month:'short'})}</div></div>
+        <div class="upi-info">
+          <div class="upi-t">${r.purpose}</div>
+          <div class="upi-s">🖥️ ${r.lab_name} &nbsp;·&nbsp; 👤 ${r.user_name} &nbsp;·&nbsp; ${fmtT(r.time_start)}–${fmtT(r.time_end)}</div>
+        </div>
+        ${bge(r.status)}
+      </li>`;
+    }).join('');
+  }
+
+  const mx=Math.max(...top_labs.map(l=>+l.reservation_count),1);
+  document.getElementById('top-labs').innerHTML=top_labs.length
+    ?top_labs.map(l=>`<div class="bi"><div class="brow"><span class="bn">${l.name}</span><span class="bc">${l.reservation_count} bookings</span></div><div class="btr"><div class="bfill" style="width:${(l.reservation_count/mx*100).toFixed(0)}%"></div></div></div>`).join('')
+    :'<div style="color:var(--t2);font-size:12px;text-align:center;padding:16px">No data yet</div>';
+
+  document.getElementById('rec-tb').innerHTML=recent.length
+    ?recent.map(r=>`<tr>
+        <td style="color:var(--t2);font-size:11px;font-family:'IBM Plex Mono'">#${r.id}</td>
+        <td>${r.user_name}</td><td>${r.lab_name}</td>
+        <td style="max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.purpose}</td>
+        <td>${fmtD(r.date)}</td><td>${bge(r.status)}</td>
+      </tr>`).join('')
+    :'<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--t2)">No activity yet</td></tr>';
+}
+
+// ── RESERVATIONS ───────────────────────────────────────────
+let allRes=[];
+async function loadRes(){
+  document.getElementById('res-tb').innerHTML='<tr><td colspan="9" class="loading"><span class="spinner"></span>Loading…</td></tr>';
+  const r=await api('reservations.php');
+  if(!r.success){toast('error','Failed to load reservations',r.message);return;}
+  allRes=r.data;renderRes();
+}
+function renderRes(){
+  const q=(document.getElementById('rsrch')?.value||'').toLowerCase();
+  const st=document.getElementById('rsstat')?.value||'';
+  let data=[...allRes].sort((a,b)=>b.id-a.id);
+  if(q) data=data.filter(r=>[r.purpose,r.user_name,r.lab_name].some(v=>v?.toLowerCase().includes(q)));
+  if(st) data=data.filter(r=>r.status===st);
+  const tb=document.getElementById('res-tb');
+  if(!data.length){tb.innerHTML=`<tr><td colspan="9"><div class="emp"><div class="emp-i">📭</div><h3>No reservations found</h3></div></td></tr>`;return;}
+  tb.innerHTML=data.map(r=>`<tr>
+    <td style="color:var(--t2);font-size:11px;font-family:'IBM Plex Mono'">#${r.id}</td>
+    <td><div style="font-weight:600">${r.user_name}</div><div style="font-size:10px;color:var(--t2)">${r.user_department||''}</div></td>
+    <td><div style="font-weight:600">${r.lab_name}</div><div style="font-size:10px;color:var(--t2)">${r.lab_room}</div></td>
+    <td style="max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.purpose}</td>
+    <td style="white-space:nowrap">${fmtD(r.date)}</td>
+    <td style="white-space:nowrap;font-family:'IBM Plex Mono';font-size:11px">${fmtT(r.time_start)}–${fmtT(r.time_end)}</td>
+    <td style="font-family:'IBM Plex Mono'">${r.group_size}</td>
+    <td>${bge(r.status)}</td>
+    <td><div class="ract">
+      <button class="btn btn-g btn-sm" onclick="viewRes(${r.id})">👁</button>
+      <button class="btn btn-g btn-sm" onclick="editRes(${r.id})">✏️</button>
+      ${r.status==='pending'?`<button class="btn btn-ok btn-sm" onclick="chgStat(${r.id},'approved')">✓</button><button class="btn btn-del btn-sm" onclick="chgStat(${r.id},'rejected')">✗</button>`:''}
+      <button class="btn btn-del btn-sm" onclick="delRes(${r.id})">🗑</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+async function openResModal(data=null){
+  const[uRes,lRes]=await Promise.all([
+    cachedUsers.length?{success:true,data:cachedUsers}:api('users.php'),
+    cachedLabs.length?{success:true,data:cachedLabs}:api('laboratories.php')
+  ]);
+  if(uRes.success) cachedUsers=uRes.data;
+  if(lRes.success) cachedLabs=lRes.data;
+  document.getElementById('r-user').innerHTML=cachedUsers.map(u=>`<option value="${u.id}" ${data&&data.user_id==u.id?'selected':''}>${u.name} (${u.role})</option>`).join('');
+  document.getElementById('r-lab').innerHTML=cachedLabs.filter(l=>l.status==='available'||(data&&data.lab_id==l.id)).map(l=>`<option value="${l.id}" ${data&&data.lab_id==l.id?'selected':''}>${l.name} — ${l.room_number}${l.status!=='available'?' ('+l.status+')':''}</option>`).join('');
+  document.getElementById('r-id').value=data?.id||'';
+  document.getElementById('r-pur').value=data?.purpose||'';
+  document.getElementById('r-date').value=data?.date||TODAY;
+  document.getElementById('r-st').value=data?.time_start?data.time_start.slice(0,5):'';
+  document.getElementById('r-et').value=data?.time_end?data.time_end.slice(0,5):'';
+  document.getElementById('r-grp').value=data?.group_size||1;
+  document.getElementById('r-notes').value=data?.notes||'';
+  document.getElementById('rmt').textContent=data?'// EDIT RESERVATION':'// NEW RESERVATION';
+  document.getElementById('res-save-btn').innerHTML='💾 Save';
+  document.getElementById('res-save-btn').disabled=false;
+  clrErr('e-pur','e-date','e-time');
+  openM('res-modal');
+}
+
+async function saveRes(){
+  const id=document.getElementById('r-id').value;
+  const purpose=document.getElementById('r-pur').value.trim();
+  const date=document.getElementById('r-date').value;
+  const start=document.getElementById('r-st').value;
+  const end=document.getElementById('r-et').value;
+  clrErr('e-pur','e-date','e-time');
+  let ok=true;
+  if(!purpose){showErr('e-pur');ok=false;}
+  if(!date){showErr('e-date');ok=false;}
+  if(!start||!end){showErr('e-time','Both start and end time are required');ok=false;}
+  else if(start>=end){showErr('e-time','Start time must be before end time');ok=false;}
+  if(!ok)return;
+  const payload={user_id:+document.getElementById('r-user').value,lab_id:+document.getElementById('r-lab').value,purpose,date,time_start:start,time_end:end,group_size:+document.getElementById('r-grp').value||1,notes:document.getElementById('r-notes').value.trim()};
+  setLoading('res-save-btn',true);
+  const r=id?await api(`reservations.php?id=${id}`,'PUT',payload):await api('reservations.php','POST',payload);
+  setLoading('res-save-btn',false);
+  document.getElementById('res-save-btn').innerHTML='💾 Save';
+  if(r.success){toast('success',id?'Reservation updated!':'Reservation created!',id?'':'Status: Pending approval');closeM('res-modal');cachedUsers=[];cachedLabs=[];loadRes();loadDash();}
+  else toast('error',r.message||'Failed to save');
+}
+
+async function viewRes(id){
+  const r=await api(`reservations.php?id=${id}`);
+  if(!r.success){toast('error','Failed to load details');return;}
+  const d=r.data;
+  document.getElementById('det-body').innerHTML=`<div class="dg">
+    <div class="di"><label>Reserved By</label><span>${d.user_name}</span></div>
+    <div class="di"><label>Role</label><span>${bge(d.user_role)}</span></div>
+    <div class="di"><label>Computer Lab</label><span>${d.lab_name}</span></div>
+    <div class="di"><label>Room</label><span>${d.lab_room} — ${d.lab_building}</span></div>
+    <div class="di"><label>Date</label><span>${fmtD(d.date)}</span></div>
+    <div class="di"><label>Time</label><span style="font-family:'IBM Plex Mono'">${fmtT(d.time_start)} – ${fmtT(d.time_end)}</span></div>
+    <div class="di"><label>PCs Needed</label><span>${d.group_size}</span></div>
+    <div class="di"><label>Status</label><span>${bge(d.status)}</span></div>
+    <div class="di" style="grid-column:1/-1"><label>Purpose</label><span>${d.purpose}</span></div>
+    ${d.notes?`<div class="di" style="grid-column:1/-1"><label>Notes</label><span style="color:var(--t2)">${d.notes}</span></div>`:''}
+  </div>`;
+  document.getElementById('det-ft').innerHTML=`
+    <button class="btn btn-g btn-sm" onclick="closeM('det-modal')">Close</button>
+    ${d.status==='pending'?`<button class="btn btn-ok btn-sm" onclick="chgStat(${d.id},'approved');closeM('det-modal')">✓ Approve</button><button class="btn btn-del btn-sm" onclick="chgStat(${d.id},'rejected');closeM('det-modal')">✗ Reject</button>`:''}
+    <button class="btn btn-p btn-sm" onclick="closeM('det-modal');editRes(${d.id})">✏️ Edit</button>`;
+  openM('det-modal');
+}
+
+async function editRes(id){const r=await api(`reservations.php?id=${id}`);if(r.success)openResModal(r.data);else toast('error','Failed to load reservation');}
+
+async function chgStat(id,status){
+  const r=await api(`reservations.php?id=${id}`,'PUT',{status});
+  if(r.success){const msgs={approved:'Reservation approved ✅',rejected:'Reservation rejected',cancelled:'Reservation cancelled'};toast('success',msgs[status]||`Status: ${status}`);loadRes();loadDash();}
+  else toast('error',r.message||'Failed to update status');
+}
+
+function delRes(id){
+  confirm2('Delete Reservation','This will permanently remove this reservation.',async()=>{
+    const r=await api(`reservations.php?id=${id}`,'DELETE');
+    if(r.success){toast('success','Reservation deleted');loadRes();loadDash();}
+    else toast('error',r.message||'Failed to delete');
+  },'🗑️','Delete');
+}
+
+// ── LABS ───────────────────────────────────────────────────
+let allLabs=[];
+async function loadLabs(){
+  document.getElementById('lab-grid').innerHTML='<div class="loading" style="grid-column:1/-1"><span class="spinner"></span>Loading…</div>';
+  const r=await api('laboratories.php');
+  if(!r.success){toast('error','Failed to load labs',r.message);return;}
+  allLabs=r.data;cachedLabs=r.data;filterLabs();
+}
+function filterLabs(){
+  const q=(document.getElementById('lsrch')?.value||'').toLowerCase();
+  const st=document.getElementById('lsst')?.value||'';
+  const data=allLabs.filter(l=>{const m=!q||[l.name,l.building,l.room_number,l.equipment].some(v=>v?.toLowerCase().includes(q));return m&&(!st||l.status===st);});
+  const g=document.getElementById('lab-grid');
+  if(!data.length){g.innerHTML=`<div style="grid-column:1/-1"><div class="emp"><div class="emp-i">🖥️</div><h3>No labs found</h3></div></div>`;return;}
+  g.innerHTML=data.map(l=>`<div class="lc">
+    <div class="lch"><div><div class="lcname">${l.name}</div><div class="lcmeta">📍 ${l.building}</div></div>${bge(l.status,'b')}</div>
+    <div class="lcinfo"><span>🚪 ${l.room_number}</span><span>🖥️ ${l.capacity} PCs</span></div>
+    ${l.equipment?`<div class="lceq">⚙️ ${l.equipment}</div>`:''}
+    <div class="lca"><button class="btn btn-g btn-sm" onclick="editLab(${l.id})">✏️ Edit</button><button class="btn btn-del btn-sm" onclick="delLab(${l.id})">🗑 Delete</button></div>
+  </div>`).join('');
+}
+function openLabModal(data=null){
+  document.getElementById('l-id').value=data?.id||'';
+  document.getElementById('l-name').value=data?.name||'';
+  document.getElementById('l-bld').value=data?.building||'';
+  document.getElementById('l-room').value=data?.room_number||'';
+  document.getElementById('l-cap').value=data?.capacity||'';
+  document.getElementById('l-eq').value=data?.equipment||'';
+  document.getElementById('l-stat').value=data?.status||'available';
+  document.getElementById('lmt').textContent=data?'// EDIT LAB':'// ADD COMPUTER LAB';
+  document.getElementById('lab-save-btn').innerHTML='💾 Save Lab';
+  document.getElementById('lab-save-btn').disabled=false;
+  clrErr('e-lname','e-lbld','e-lroom','e-lcap');
+  openM('lab-modal');
+}
+async function editLab(id){const r=await api(`laboratories.php?id=${id}`);if(r.success)openLabModal(r.data);else toast('error','Failed to load lab');}
+async function saveLab(){
+  const id=document.getElementById('l-id').value;
+  const name=document.getElementById('l-name').value.trim();
+  const building=document.getElementById('l-bld').value.trim();
+  const room=document.getElementById('l-room').value.trim();
+  const cap=+document.getElementById('l-cap').value;
+  clrErr('e-lname','e-lbld','e-lroom','e-lcap');
+  let ok=true;
+  if(!name){showErr('e-lname');ok=false;}
+  if(!building){showErr('e-lbld');ok=false;}
+  if(!room){showErr('e-lroom');ok=false;}
+  if(!cap||cap<1){showErr('e-lcap','Must be at least 1');ok=false;}
+  if(!ok)return;
+  const payload={name,building,room_number:room,capacity:cap,equipment:document.getElementById('l-eq').value.trim(),status:document.getElementById('l-stat').value};
+  setLoading('lab-save-btn',true);
+  const r=id?await api(`laboratories.php?id=${id}`,'PUT',payload):await api('laboratories.php','POST',payload);
+  setLoading('lab-save-btn',false);
+  document.getElementById('lab-save-btn').innerHTML='💾 Save Lab';
+  if(r.success){toast('success',id?'Lab updated!':'Lab added!');closeM('lab-modal');cachedLabs=[];loadLabs();loadDash();}
+  else toast('error',r.message||'Failed to save lab');
+}
+function delLab(id){
+  confirm2('Delete Lab','This will permanently remove this lab.',async()=>{
+    const r=await api(`laboratories.php?id=${id}`,'DELETE');
+    if(r.success){toast('success','Lab deleted');cachedLabs=[];loadLabs();loadDash();}
+    else toast('error',r.message||'Failed to delete lab');
+  },'🖥️','Delete Lab');
+}
+
+// ── USERS ──────────────────────────────────────────────────
+let allUsers=[];
+async function loadUsers(){
+  document.getElementById('user-tb').innerHTML='<tr><td colspan="6" class="loading"><span class="spinner"></span>Loading…</td></tr>';
+  const r=await api('users.php');
+  if(!r.success){toast('error','Failed to load users',r.message);return;}
+  allUsers=r.data;cachedUsers=r.data;filterUsers();
+}
+function filterUsers(){
+  const q=(document.getElementById('usrch')?.value||'').toLowerCase();
+  const role=document.getElementById('urole')?.value||'';
+  const data=allUsers.filter(u=>{const m=!q||[u.name,u.email,u.department].some(v=>v?.toLowerCase().includes(q));return m&&(!role||u.role===role);});
+  const tb=document.getElementById('user-tb');
+  if(!data.length){tb.innerHTML=`<tr><td colspan="6"><div class="emp"><div class="emp-i">👥</div><h3>No users found</h3></div></td></tr>`;return;}
+  tb.innerHTML=data.map(u=>`<tr>
+    <td style="color:var(--t2);font-size:11px;font-family:'IBM Plex Mono'">#${u.id}</td>
+    <td><div style="display:flex;align-items:center;gap:8px">
+      <div class="av" style="width:26px;height:26px;font-size:10px;flex-shrink:0;border-radius:6px">${u.name[0]}</div>
+      <div style="font-weight:600">${u.name}</div>
+    </div></td>
+    <td style="color:var(--t2);font-size:12px">${u.email}</td>
+    <td>${bge(u.role,'b')}</td>
+    <td style="color:var(--t2)">${u.department||'—'}</td>
+    <td><div class="ract">
+      <button class="btn btn-g btn-sm" onclick="editUser(${u.id})">✏️</button>
+      <button class="btn btn-del btn-sm" onclick="delUser(${u.id})">🗑</button>
+    </div></td>
+  </tr>`).join('');
+}
+function openUserModal(data=null){
+  document.getElementById('u-id').value=data?.id||'';
+  document.getElementById('u-name').value=data?.name||'';
+  document.getElementById('u-email').value=data?.email||'';
+  document.getElementById('u-role').value=data?.role||'student';
+  document.getElementById('u-dept').value=data?.department||'';
+  document.getElementById('umt').textContent=data?'// EDIT USER':'// ADD USER';
+  document.getElementById('user-save-btn').innerHTML='💾 Save User';
+  document.getElementById('user-save-btn').disabled=false;
+  clrErr('e-uname','e-uemail');
+  openM('user-modal');
+}
+async function editUser(id){const r=await api(`users.php?id=${id}`);if(r.success)openUserModal(r.data);else toast('error','Failed to load user');}
+async function saveUser(){
+  const id=document.getElementById('u-id').value;
+  const name=document.getElementById('u-name').value.trim();
+  const email=document.getElementById('u-email').value.trim();
+  clrErr('e-uname','e-uemail');
+  let ok=true;
+  if(!name){showErr('e-uname');ok=false;}
+  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showErr('e-uemail','Enter a valid email address');ok=false;}
+  if(!ok)return;
+  const payload={name,email,role:document.getElementById('u-role').value,department:document.getElementById('u-dept').value.trim()};
+  setLoading('user-save-btn',true);
+  const r=id?await api(`users.php?id=${id}`,'PUT',payload):await api('users.php','POST',payload);
+  setLoading('user-save-btn',false);
+  document.getElementById('user-save-btn').innerHTML='💾 Save User';
+  if(r.success){toast('success',id?'User updated!':'User added!');closeM('user-modal');cachedUsers=[];loadUsers();}
+  else toast('error',r.message||'Failed to save user');
+}
+function delUser(id){
+  const u=allUsers.find(x=>x.id===id);
+  confirm2(`Delete ${u?.name||'User'}`,'This will remove the user and all their reservations.',async()=>{
+    const r=await api(`users.php?id=${id}`,'DELETE');
+    if(r.success){toast('success','User deleted');cachedUsers=[];loadUsers();loadDash();}
+    else toast('error',r.message||'Failed to delete user');
+  },'👤','Delete User');
+}
+
+loadDash();
+</script>
+</body>
+</html>
